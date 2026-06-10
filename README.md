@@ -2,6 +2,12 @@
 
 Docker Compose configuration for [Immich](https://immich.app) running on a QNAP NAS, accessed remotely via [Tailscale](https://tailscale.com) and [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/).
 
+## Repository posture
+
+This is a personal operational infrastructure repo, not a public product or community-maintained library. Keep the public surface thin: operational README, deploy/backup/restore paths, agent docs, and ADRs for hard-to-reverse infrastructure decisions.
+
+Do not add the full public OSS trust bundle unless this repo becomes a reusable infrastructure project. Security-sensitive findings should be handled privately and not filed as public issues.
+
 ## 📁 Files
 
 | File                          | Description                                                          |
