@@ -1,4 +1,4 @@
-# Infra
+# Home Storage
 
 Personal homelab infrastructure-as-code. See `CONTEXT.md` for domain language and `docs/adr/` for architectural decisions.
 
@@ -6,7 +6,7 @@ Personal homelab infrastructure-as-code. See `CONTEXT.md` for domain language an
 
 ### Issue tracker
 
-GitHub Issues on `giacomoguidotto/infra`. See `docs/agents/issue-tracker.md`.
+GitHub Issues on `giacomoguidotto/home-storage`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

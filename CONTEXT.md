@@ -16,9 +16,9 @@ _Avoid_: Host, server, box, ops01
 A user-facing application running as one or more containers (e.g. Immich, Nextcloud, a status page). Each **Service** gets its own subdomain under `guidotto.dev` and has its own Docker Compose file managed by a dedicated Ansible role.
 _Avoid_: App, stack, workload
 
-**Infra**:
-The project/repo name. Contains all Ansible playbooks, roles, preseed config, OpenTofu modules, and documentation to reproduce the **Homelab** from scratch. Prefers open-source dependencies throughout.
-_Avoid_: immich-config, home-ops
+**Home Storage**:
+The project and repository name. Contains all Ansible playbooks, roles, preseed config, OpenTofu modules, and documentation to reproduce the **Homelab** from scratch. Prefers open-source dependencies throughout.
+_Avoid_: Infra, immich-config, home-ops
 
 ### Infrastructure layer
 
@@ -84,14 +84,14 @@ Two paths reach a **Service**:
 > **Domain expert:** "Create an Ansible role that templates a Docker Compose file into `/data/services/<name>/`, drops a Caddy site config into `/etc/caddy/sites/`, and adds a Cloudflare tunnel ingress rule. Re-run the playbook and the **Service** is live at `<name>.guidotto.dev`."
 
 > **Dev:** "What if `infra-node01` dies completely?"
-> **Domain expert:** "Flash a Debian preseed USB, boot, run `ansible-playbook site.yml`. Data survives on the RAID 1 `/data` partition. The **Infra** repo has everything needed to rebuild."
+> **Domain expert:** "Flash a Debian preseed USB, boot, run `ansible-playbook site.yml`. Data survives on the RAID 1 `/data` partition. The **Home Storage** repo has everything needed to rebuild."
 
 > **Dev:** "How do updates get deployed?"
 > **Domain expert:** "Renovate opens a PR to bump the image version. You merge it. `ansible-pull` on `infra-node01` picks up the change within minutes and applies it."
 
 ## Flagged ambiguities
 
-- "immich-config" was the original repo name scoped to a single service -- resolved: the project is called **Infra**, the repo will be renamed.
+- "immich-config" and "Infra" were earlier repo names -- resolved: the project and repository are called **Home Storage**.
 - "nicagi-store01" was the QNAP hostname -- resolved: the machine is **infra-node01** under the new naming convention.
 - "nicagiMaster" was the QNAP admin user -- resolved: the user is **infra**, a non-root account with sudo.
 - "CoreDNS" was used for split DNS -- resolved: dropped in favor of Tailscale's built-in split DNS. One fewer component.
