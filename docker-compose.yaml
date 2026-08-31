@@ -152,6 +152,10 @@ services:
     coredns:
         image: coredns/coredns:latest
         container_name: coredns
+        # run as root so CoreDNS can read the root-owned, 0600 config files that
+        # deploy.sh rsyncs in. Newer coredns images run as `nonroot` and otherwise
+        # crash-loop with "open /etc/coredns/Corefile: permission denied".
+        user: "0:0"
         volumes:
             - ./dns/Corefile:/etc/coredns/Corefile:ro
             - ./dns/hosts:/etc/coredns/hosts:ro
