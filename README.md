@@ -58,12 +58,14 @@ Auth keys expire every 90 days. Generate a new one at [Tailscale admin](https://
 
 ## 🔄 Auto-updates
 
-[Watchtower](https://containrrr.dev/watchtower/) checks for new images daily at 4:00 AM. Only labeled containers are updated:
+[Watchtower](https://watchtower.nickfedor.com/) checks for new images daily at 4:17 AM UTC. Only labeled containers are updated:
 
 - `tailscale` (`:latest`)
-- `immich-server` (`:release`)
-- `immich-machine-learning` (`:release`)
+- `immich-server` (`:v4`)
+- `immich-machine-learning` (`:v4`)
 - `cloudflared` (`:latest`)
+
+Major Immich versions are **not** applied automatically: read the migration guide, then bump the tag in `docker-compose.yaml`.
 
 Postgres and Redis are **not** auto-updated (pinned versions to avoid data migration issues).
 

@@ -1,11 +1,11 @@
 # immich compose file
-# 2026-05-12 v0.5
+# 2026-12-26 v0.6
 #
 # useful links:
 # - immich installation guide: https://immich.app/docs/install/docker-compose
 # - immich docker-compose file: https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
 # - tailscale docker-compose file: https://github.com/tailscale-dev/docker-guide-code-examples/blob/main/01-authkey/compose.yaml
-# - watchtower documentation: https://containrrr.dev/watchtower/
+# - watchtower documentation: https://watchtower.nickfedor.com/
 # - caddy reverse proxy: https://caddyserver.com/docs/
 # - coredns for split DNS: https://coredns.io/manual/toc/
 
@@ -13,7 +13,8 @@ name: immich
 
 services:
     watchtower:
-        image: containrrr/watchtower:latest
+        # maintained fork: containrrr/watchtower is archived and gives up on ghcr.io rate limits
+        image: nickfedor/watchtower:1.26.0
         container_name: watchtower
         volumes:
             - /var/run/docker.sock:/var/run/docker.sock
@@ -22,8 +23,9 @@ services:
             - WATCHTOWER_LABEL_ENABLE=true
             # remove old images after updating
             - WATCHTOWER_CLEANUP=true
-            # check for updates daily at 4:00 AM
-            - WATCHTOWER_SCHEDULE=0 0 4 * * *
+            # check for updates daily at 4:17 AM UTC; avoid the top of the hour, when
+            # ghcr.io's shared rate limit for immich images is exhausted
+            - WATCHTOWER_SCHEDULE=0 17 4 * * *
             # optional: enable notifications (uncomment and configure)
             # - WATCHTOWER_NOTIFICATIONS=email
             # - WATCHTOWER_NOTIFICATION_EMAIL_FROM=...
@@ -80,13 +82,15 @@ services:
 
     immich-server:
         container_name: immich_server
-        image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
+        # tracks v4.x only: major versions can need manual migration steps
+        image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-v4}
         # extends:
         #   file: hwaccel.transcoding.yml
         #   service: cpu # set to one of [nvenc, quicksync, rkmpp, vaapi, vaapi-wsl] for accelerated transcoding
         volumes:
             - ${UPLOAD_LOCATION}:/usr/src/app/upload
             - ${X_MEDIA_LIB}:/media
+            - ./cache:/cache
             - /etc/localtime:/etc/localtime:ro
         env_file:
             - .env
@@ -115,8 +119,8 @@ services:
     immich-machine-learning:
         container_name: immich_machine_learning
         # For hardware acceleration, add one of -[armnn, cuda, rocm, openvino, rknn] to the image tag.
-        # Example tag: ${IMMICH_VERSION:-release}-cuda
-        image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}
+        # Example tag: ${IMMICH_VERSION:-v4}-cuda
+        image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-v4}
         # extends: # uncomment this section for hardware acceleration - see https://immich.app/docs/features/ml-hardware-acceleration
         #   file: hwaccel.ml.yml
         #   service: cpu # set to one of [armnn, cuda, rocm, openvino, openvino-wsl, rknn] for accelerated inference - use the `-wsl` version for WSL2 where applicable
@@ -177,7 +181,8 @@ services:
 
     database:
         container_name: immich_postgres
-        image: ghcr.io/immich-app/postgres:14-vectorchord0.3.0-pgvectors0.2.0
+        image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
+        shm_size: 128mb
         environment:
             - POSTGRES_PASSWORD=${DB_PASSWORD}
             - POSTGRES_USER=${DB_USERNAME}
